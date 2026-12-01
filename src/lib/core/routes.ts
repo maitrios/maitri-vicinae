@@ -4,10 +4,17 @@ export type ViewName = "theme-picker" | "background-picker" | "unlock-picker" | 
 
 // Rows the extension renders itself instead of running the shell command the
 // JSONC names (those commands drive the Quickshell image grid).
+//
+// maitri 0.8.0 renamed the `style.*` rows to `appearance.*`, and 0.7.x still
+// ships `style.*`, so each picker is keyed on both ids and whichever the
+// installed menu defines wins.
 export const VIEW_OVERRIDES: Record<string, ViewName> = {
   "style.theme": "theme-picker",
+  "appearance.theme": "theme-picker",
   "style.background": "background-picker",
+  "appearance.background": "background-picker",
   "style.unlock": "unlock-picker",
+  "appearance.unlock": "unlock-picker",
   "learn.keybindings": "keybindings",
 };
 

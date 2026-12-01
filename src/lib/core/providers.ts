@@ -24,6 +24,21 @@ export const PROVIDERS: Record<string, ProviderSpec> = {
       "current=$(powerprofilesctl get 2>/dev/null); maitri-powerprofiles-list 2>/dev/null | while read -r p; do [[ -z $p ]] && continue; printf '%s\\t%s\\t%s\\n' \"$p\" \"$p\" \"$current\"; done",
     actionFor: (value) => `maitri-powerprofiles-set autodetect ${shellQuote(value)}`,
   },
+  // Added in maitri 0.8.0; a 0.7.x menu never names these providers.
+  kernels: {
+    script:
+      "current=$(maitri-kernel get 2>/dev/null); maitri-kernel list 2>/dev/null | while read -r k; do [[ -z $k ]] && continue; printf '%s\\t%s\\t%s\\n' \"$k\" \"$k\" \"$current\"; done",
+    volatile: true,
+    actionFor: (value) => `maitri-kernel set ${shellQuote(value)}`,
+  },
+  // Rows carry a fourth field, the English name, so "danish" finds the row
+  // labeled with its native name.
+  languages: {
+    script:
+      "current=$(maitri-language 2>/dev/null); maitri-language list 2>/dev/null | while IFS=$'\\t' read -r name code english; do [[ -z $code ]] && continue; printf '%s\\t%s\\t%s\\t%s\\n' \"$name\" \"$code\" \"$current\" \"$english\"; done",
+    volatile: true,
+    actionFor: (value) => `maitri-language ${shellQuote(value)}`,
+  },
 };
 
 export interface ProviderRow extends Item {
@@ -60,6 +75,7 @@ export function parseProviderRows(model: MenuModel, menuId: string, spec: Provid
       action: spec.actionFor(value),
       provider: "",
       aliases: [],
+      searchTerms: parts[3] ? [parts[3]] : [],
       when: "",
       checked: "",
       current: value === current,

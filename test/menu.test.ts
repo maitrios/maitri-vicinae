@@ -48,6 +48,37 @@ test("routes resolve like maitri-menu: ids, aliases, actions, links, views", () 
   assert.deepEqual(r("nonsense"), { kind: "unknown", query: "nonsense" });
 });
 
+test("pickers open under both the style.* (0.7.x) and appearance.* (0.8.0) ids", () => {
+  const { model: m, menu: loaded } = menu("user-overlay.jsonc", "appearance-menu.jsonc");
+  const r = (input: string) => resolve(m, loaded.items, loaded.itemOrder, input);
+  assert.deepEqual(r("appearance.theme"), { kind: "view", view: "theme-picker", id: "appearance.theme" });
+  assert.deepEqual(r("theme"), { kind: "view", view: "theme-picker", id: "appearance.theme" });
+  assert.deepEqual(r("appearance.background"), { kind: "view", view: "background-picker", id: "appearance.background" });
+  assert.deepEqual(r("wallpaper"), { kind: "view", view: "background-picker", id: "appearance.background" });
+  assert.deepEqual(r("appearance.unlock"), { kind: "view", view: "unlock-picker", id: "appearance.unlock" });
+  assert.deepEqual(r("unlock"), { kind: "view", view: "unlock-picker", id: "appearance.unlock" });
+  assert.deepEqual(r("learn.keybindings"), { kind: "view", view: "keybindings", id: "learn.keybindings" });
+});
+
+test("the 0.7.x style.* ids still open the pickers", () => {
+  const { model: m, menu: loaded } = menu();
+  const items = { ...loaded.items, "style.background": { ...loaded.items["style.theme"], id: "style.background" }, "style.unlock": { ...loaded.items["style.theme"], id: "style.unlock" } };
+  const r = (id: string) => resolve(m, items, [...loaded.itemOrder, "style.background", "style.unlock"], id);
+  assert.deepEqual(r("style.theme"), { kind: "view", view: "theme-picker", id: "style.theme" });
+  assert.deepEqual(r("style.background"), { kind: "view", view: "background-picker", id: "style.background" });
+  assert.deepEqual(r("style.unlock"), { kind: "view", view: "unlock-picker", id: "style.unlock" });
+});
+
+test("0.8.0 providers: kernels and languages carry rows, languages add the English name", () => {
+  const m = model();
+  const langs = parseProviderRows(m, "setup.language", PROVIDERS.languages, "Dansk\tda\tda\tDanish\nEnglish\ten\tda\tEnglish\n");
+  assert.equal(langs[0].action, "maitri-language 'da'");
+  assert.equal(langs[0].current, true);
+  assert.deepEqual(langs[0].searchTerms, ["Danish"]);
+  const kernels = parseProviderRows(m, "update.kernel", PROVIDERS.kernels, "linux\tlinux\tlinux\n");
+  assert.equal(kernels[0].action, "maitri-kernel set 'linux'");
+});
+
 test("guard output parses right-to-left so dotted ids survive", () => {
   const parsed = parseGuardOutput("setup.default.browser.helium:w:1\nsetup.default.browser.helium:c:0\n\ngarbage\nsystem.lock:c:1\n");
   assert.deepEqual(parsed.when, { "setup.default.browser.helium": true });

@@ -15,6 +15,7 @@ export interface Item {
   action: string;
   provider: string;
   aliases: string[];
+  searchTerms?: string[];
   when: string;
   checked: string;
   order?: number;

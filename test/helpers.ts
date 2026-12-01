@@ -11,7 +11,7 @@ export function model() {
   return loadMenuModel(MODEL_PATH);
 }
 
-export function menu(overlay = "user-overlay.jsonc") {
+export function menu(overlay = "user-overlay.jsonc", base = "default-menu.jsonc") {
   const m = model();
-  return { model: m, menu: loadMenu(m, join(FIXTURES, "default-menu.jsonc"), join(FIXTURES, overlay)) };
+  return { model: m, menu: loadMenu(m, join(FIXTURES, base), join(FIXTURES, overlay)) };
 }
