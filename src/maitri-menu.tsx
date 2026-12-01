@@ -1,5 +1,5 @@
 import { type LaunchProps, popToRoot } from "@vicinae/api";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { resolve } from "./lib/core/routes";
 import { MenuList, runAction } from "./lib/MenuList";
 import { useMenu } from "./lib/useMenu";
@@ -13,11 +13,23 @@ export default function MaitriMenu(props: LaunchProps) {
   const route = props.fallbackText?.trim() ?? "";
   const resolved = menu.model && route ? resolve(menu.model, menu.items, menu.itemOrder, route) : null;
 
+  // An action route runs once. A row with a `disabled:` guard (an install
+  // that may already be done) waits for the fresh guard batch rather than
+  // trusting the cache, so it never runs while actually disabled.
+  const ran = useRef(false);
+  const waitsForGuards =
+    resolved?.kind === "action" && Boolean(menu.items[resolved.id]?.disabled) && menu.guardsLoading;
   useEffect(() => {
-    if (!resolved) return;
-    if (resolved.kind === "action" && !menu.guards.disabled[resolved.id]) runAction(resolved.action);
-    if (resolved.kind === "apps") popToRoot();
-  }, [resolved?.kind, resolved?.kind === "action" ? menu.guards.disabled[resolved.id] : false]);
+    if (!resolved || ran.current || waitsForGuards) return;
+    if (resolved.kind === "action") {
+      ran.current = true;
+      if (!menu.guards.disabled[resolved.id]) runAction(resolved.action);
+    }
+    if (resolved.kind === "apps") {
+      ran.current = true;
+      popToRoot();
+    }
+  }, [resolved?.kind, waitsForGuards]);
 
   if (resolved?.kind === "view") {
     const Comp = VIEWS[resolved.view];
