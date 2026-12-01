@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { useEffect, useState } from "react";
 import { PLYMOUTH_DEFAULT_PREVIEW } from "./lib/core/paths";
+import { shellQuote } from "./lib/core/providers";
 import { capture, spawnDetachedShell } from "./lib/sh";
 
 type Unlock = { name: string; title: string; preview?: string; reset?: boolean; current: boolean };
@@ -36,10 +37,10 @@ async function listUnlocks(): Promise<Unlock[]> {
 // Plymouth changes need sudo, so they run in maitri's floating terminal,
 // which carries the password prompt.
 async function applyUnlock(u: Unlock) {
-  const cmd = u.reset ? "maitri-plymouth-reset" : `maitri-plymouth-set-by-theme ${JSON.stringify(u.name)}`;
+  const cmd = u.reset ? "maitri-plymouth-reset" : `maitri-plymouth-set-by-theme ${shellQuote(u.name)}`;
   try {
     await closeMainWindow();
-    spawnDetachedShell(`maitri-launch-floating-terminal-with-presentation ${JSON.stringify(cmd)}`);
+    spawnDetachedShell(`maitri-launch-floating-terminal-with-presentation ${shellQuote(cmd)}`);
   } catch (e) {
     await showToast({ style: Toast.Style.Failure, title: "Failed to launch unlock setup", message: String(e) });
   }

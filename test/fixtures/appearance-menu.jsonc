@@ -1,0 +1,15 @@
+{
+  // maitri 0.8.0 shape: the style.* rows became appearance.* and Style kept as an alias.
+  "appearance": {"icon":"","label":"Appearance","aliases":["style"]},
+  "learn": {"icon":"","label":"Learn"},
+  "learn.keybindings": {"icon":"","label":"Keybindings","action":"maitri-menu-keybindings"},
+  "appearance.theme": {"icon":"","label":"Theme","aliases":["theme","themes"],"action":"maitri-shell shell summon maitri.image-picker"},
+  "appearance.background": {"icon":"","label":"Background","aliases":["background","wallpaper"],"action":"maitri-theme-bg-switcher"},
+  "appearance.font": {"icon":"","label":"Font","provider":"fonts"},
+  "appearance.unlock": {"icon":"","label":"Unlock","aliases":["unlock"],"action":"maitri-plymouth-switcher"},
+  "install": {"icon":"","label":"Install"},
+  "install.editor": {"icon":"","label":"Editor"},
+  "install.editor.zed": {"icon":"","label":"Zed","action":"maitri-install-zed","disabled":"maitri-pkg-present zed"},
+  "setup": {"icon":"","label":"Setup"},
+  "setup.language": {"icon":"","label":"Language","provider":"languages"}
+}

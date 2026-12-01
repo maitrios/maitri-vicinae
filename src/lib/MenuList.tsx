@@ -23,8 +23,10 @@ function viewFor(entry: Item): ViewName | undefined {
 function Row({ entry, menu, path, onOpen }: { entry: Item; menu: MenuState; path?: string; onOpen: (id: string) => void }) {
   const { model, items, itemOrder, guards, extras } = menu;
   if (!model) return null;
-  const label = model.labelFor(entry, guards.checked);
-  const checked = entry.checked ? Boolean(guards.checked[entry.id]) : entry.icon === "✓";
+  const label = model.labelFor(entry, guards.checked, guards.disabled);
+  // A disabled row is software already installed: listed with a check, not runnable.
+  const disabled = Boolean(entry.disabled && guards.disabled[entry.id]);
+  const checked = disabled || (entry.checked ? Boolean(guards.checked[entry.id]) : entry.icon === "✓");
   const accessories = checked ? [{ icon: Icon.Check }] : [];
   const icon = iconFor(entry, extras[entry.id]);
   const view = viewFor(entry);
@@ -53,8 +55,12 @@ function Row({ entry, menu, path, onOpen }: { entry: Item; menu: MenuState; path
         accessories={accessories}
         actions={
           <ActionPanel>
-            <Action title={entry.label} onAction={() => runAction(entry.action)} />
-            <Action.CopyToClipboard title="Copy Command" content={entry.action} />
+            {disabled ? (
+              <Action title="Already Installed" onAction={() => showToast({ style: Toast.Style.Success, title: "Already installed" })} />
+            ) : (
+              <Action title={entry.label} onAction={() => runAction(entry.action)} />
+            )}
+            {!disabled && <Action.CopyToClipboard title="Copy Command" content={entry.action} />}
           </ActionPanel>
         }
       />

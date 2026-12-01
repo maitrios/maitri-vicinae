@@ -15,8 +15,10 @@ export interface Item {
   action: string;
   provider: string;
   aliases: string[];
+  searchTerms?: string[];
   when: string;
   checked: string;
+  disabled?: string;
   order?: number;
   providerMenu?: string;
 }
@@ -45,7 +47,7 @@ export interface MenuModel {
   isDescendantOf(items: Items, id: string, ancestorId: string): boolean;
   childCount(items: Items, itemOrder: string[], id: string): number;
   isVisible(items: Items, itemOrder: string[], whenResults: Record<string, boolean>, entry: Item, depth?: number): boolean;
-  labelFor(entry: Item, checkedResults: Record<string, boolean>): string;
+  labelFor(entry: Item, checkedResults: Record<string, boolean>, disabledResults?: Record<string, boolean>): string;
   matchesQuery(entry: Item, query: string, visible: boolean): boolean;
   searchScore(items: Items, entry: Item, query: string): number;
 }
