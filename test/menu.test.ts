@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseGuardOutput, evaluateGuards } from "../src/lib/core/guards";
+import { parseGuardOutput, evaluateGuards, normalizeGuards } from "../src/lib/core/guards";
 import { PROVIDERS, parseProviderRows } from "../src/lib/core/providers";
 import { resolve } from "../src/lib/core/routes";
 import { search } from "../src/lib/core/search";
 import { childrenOf } from "../src/lib/core/menu-source";
-import { menu, model } from "./helpers";
+import { NEW_MODEL_PATH, menu, model } from "./helpers";
 
 test("MenuModel.js loads with every export the extension calls", () => {
   const m = model();
@@ -48,8 +48,10 @@ test("routes resolve like maitri-menu: ids, aliases, actions, links, views", () 
   assert.deepEqual(r("nonsense"), { kind: "unknown", query: "nonsense" });
 });
 
+const appearance = () => menu("user-overlay.jsonc", "appearance-menu.jsonc", NEW_MODEL_PATH);
+
 test("pickers open under both the style.* (0.7.x) and appearance.* (0.8.0) ids", () => {
-  const { model: m, menu: loaded } = menu("user-overlay.jsonc", "appearance-menu.jsonc");
+  const { model: m, menu: loaded } = appearance();
   const r = (input: string) => resolve(m, loaded.items, loaded.itemOrder, input);
   assert.deepEqual(r("appearance.theme"), { kind: "view", view: "theme-picker", id: "appearance.theme" });
   assert.deepEqual(r("theme"), { kind: "view", view: "theme-picker", id: "appearance.theme" });
@@ -60,13 +62,45 @@ test("pickers open under both the style.* (0.7.x) and appearance.* (0.8.0) ids",
   assert.deepEqual(r("learn.keybindings"), { kind: "view", view: "keybindings", id: "learn.keybindings" });
 });
 
-test("the 0.7.x style.* ids still open the pickers", () => {
+test("0.7.x style.* routes still resolve on the 0.8.0 menu, where style is an alias of appearance", () => {
+  const { model: m, menu: loaded } = appearance();
+  const r = (input: string) => resolve(m, loaded.items, loaded.itemOrder, input);
+  assert.deepEqual(r("style.theme"), { kind: "view", view: "theme-picker", id: "appearance.theme" });
+  assert.deepEqual(r("style.background"), { kind: "view", view: "background-picker", id: "appearance.background" });
+  assert.deepEqual(r("style.unlock"), { kind: "view", view: "unlock-picker", id: "appearance.unlock" });
+  assert.deepEqual(r("style.font"), { kind: "menu", id: "appearance.font" });
+  assert.deepEqual(r("style"), { kind: "menu", id: "appearance" });
+  assert.deepEqual(r("style.nonsense"), { kind: "unknown", query: "style.nonsense" });
+});
+
+test("the 0.7.x style.* ids open the pickers on the 0.7.x menu", () => {
   const { model: m, menu: loaded } = menu();
-  const items = { ...loaded.items, "style.background": { ...loaded.items["style.theme"], id: "style.background" }, "style.unlock": { ...loaded.items["style.theme"], id: "style.unlock" } };
-  const r = (id: string) => resolve(m, items, [...loaded.itemOrder, "style.background", "style.unlock"], id);
+  const r = (id: string) => resolve(m, loaded.items, loaded.itemOrder, id);
   assert.deepEqual(r("style.theme"), { kind: "view", view: "theme-picker", id: "style.theme" });
   assert.deepEqual(r("style.background"), { kind: "view", view: "background-picker", id: "style.background" });
   assert.deepEqual(r("style.unlock"), { kind: "view", view: "unlock-picker", id: "style.unlock" });
+});
+
+test("disabled rows stay out of search but a row that is not disabled still matches", () => {
+  const { model: m, menu: loaded } = appearance();
+  const ids = (guards: { disabled: Record<string, boolean> }) =>
+    search(m, loaded.items, loaded.itemOrder, "root", "zed", { when: {}, checked: {}, ...guards }).map((h) => h.entry.id);
+  assert.deepEqual(ids({ disabled: {} }), ["install.editor.zed"]);
+  assert.deepEqual(ids({ disabled: { "install.editor.zed": true } }), []);
+});
+
+test("a guard cache written before disabled: existed is backfilled", () => {
+  assert.deepEqual(normalizeGuards({ when: { a: true }, checked: {} }), { when: { a: true }, checked: {}, disabled: {} });
+  assert.equal(normalizeGuards({ checked: {} }), null);
+  assert.equal(normalizeGuards("nope"), null);
+});
+
+test("a language is found by its English name", () => {
+  const { model: m, menu: loaded } = appearance();
+  const rows = parseProviderRows(m, "setup.language", PROVIDERS.languages, "Dansk\tda\ten\tDanish\nEnglish\ten\ten\tEnglish\n");
+  const swapped = m.swapProviderRows(loaded.items, loaded.itemOrder, "setup.language", rows);
+  const hits = search(m, swapped.items, swapped.itemOrder, "root", "danish", { when: {}, checked: {}, disabled: {} });
+  assert.deepEqual(hits.map((h) => h.entry.label), ["Dansk"]);
 });
 
 test("0.8.0 providers: kernels and languages carry rows, languages add the English name", () => {
@@ -97,7 +131,7 @@ test("the guard batch is one script and a failed batch keeps the previous answer
   const results = await evaluateGuards(m, loaded.items, bash);
   assert.equal(seen.length, 1);
   assert.match(seen[0], /maitri-pkg-present\(\)/, "presence helpers are answered in-process");
-  assert.match(seen[0], /__maitri_read_\w+.*maitri-default-browser/, "shared readers run once");
+  assert.equal(seen[0].match(/maitri-default-browser/g)?.length, 1, "shared readers run once");
   assert.equal(results.when["setup.default.browser.firefox"], false);
   const kept = await evaluateGuards(m, loaded.items, async () => ({ ok: false, stdout: "" }), results);
   assert.deepEqual(kept, results);

@@ -61,7 +61,7 @@
     "dev": "vici develop",
     "lint": "vici lint",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test test/*.test.ts"
+    "test": "tsx --test test/*.test.ts && MAITRI_MODEL=0.8 tsx --test test/*.test.ts"
   },
   "dependencies": {
     "@vicinae/api": "^0.29.1"

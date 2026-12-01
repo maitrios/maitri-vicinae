@@ -7,7 +7,6 @@ import { DEFAULT_MENU, USER_MENU } from "./paths";
 // render the Nerd Font glyphs the JSONC carries for the Quickshell menu.
 export interface Extras {
   vicinaeIcon?: string;
-  disabled?: string;
 }
 
 export interface Menu extends Merged {
@@ -53,7 +52,6 @@ export function loadMenu(model: MenuModel, defaultPath: string = DEFAULT_MENU, u
       if (!value || typeof value !== "object") continue;
       const extra: Extras = { ...(extras[id] ?? {}) };
       if (typeof value.vicinaeIcon === "string") extra.vicinaeIcon = value.vicinaeIcon;
-      if (typeof value.disabled === "string") extra.disabled = value.disabled;
       if (Object.keys(extra).length) extras[id] = extra;
     }
   }

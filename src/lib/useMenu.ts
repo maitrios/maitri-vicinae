@@ -2,7 +2,7 @@ import { environment } from "@vicinae/api";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { EMPTY_GUARDS, evaluateGuards, type GuardResults } from "./core/guards";
+import { EMPTY_GUARDS, evaluateGuards, normalizeGuards, type GuardResults } from "./core/guards";
 import { loadMenuModel, type Items, type MenuModel } from "./core/menu-model";
 import { loadMenu, type Extras } from "./core/menu-source";
 import { PROVIDERS, parseProviderRows } from "./core/providers";
@@ -28,8 +28,8 @@ function guardCachePath(): string {
 function readCachedGuards(): GuardResults {
   try {
     const raw = readFileSync(guardCachePath(), "utf8");
-    const parsed = JSON.parse(raw);
-    if (parsed && typeof parsed === "object" && parsed.when && parsed.checked) return { ...parsed, disabled: parsed.disabled ?? {} } as GuardResults;
+    const parsed = normalizeGuards(JSON.parse(raw));
+    if (parsed) return parsed;
   } catch {
     // no cache yet
   }

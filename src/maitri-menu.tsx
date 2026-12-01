@@ -15,9 +15,9 @@ export default function MaitriMenu(props: LaunchProps) {
 
   useEffect(() => {
     if (!resolved) return;
-    if (resolved.kind === "action") runAction(resolved.action);
+    if (resolved.kind === "action" && !menu.guards.disabled[resolved.id]) runAction(resolved.action);
     if (resolved.kind === "apps") popToRoot();
-  }, [resolved?.kind]);
+  }, [resolved?.kind, resolved?.kind === "action" ? menu.guards.disabled[resolved.id] : false]);
 
   if (resolved?.kind === "view") {
     const Comp = VIEWS[resolved.view];

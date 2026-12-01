@@ -18,7 +18,8 @@ export function search(model: MenuModel, items: Items, itemOrder: string[], acti
     const entry = items[id];
     if (!entry || entry.kind === "app") continue;
     if (activeId !== "root" && !model.isDescendantOf(items, id, activeId)) continue;
-    const visible = model.isVisible(items, itemOrder, guards.when, entry);
+    // Search lists what you can do, so installed (disabled) rows are left out.
+    const visible = model.isVisible(items, itemOrder, guards.when, entry) && !(entry.disabled && guards.disabled[id]);
     if (!model.matchesQuery(entry, q, visible)) continue;
     hits.push({ entry, path: model.parentPathFor(items, id), score: model.searchScore(items, entry, q) });
   }

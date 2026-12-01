@@ -11,6 +11,8 @@
   "learn.maitri": {"icon":"","label":"maitri","description":"Read the manual","action":"maitri-launch-webapp 'https://github.com/maitrios/maitri'"},
 
   "style.theme": {"icon":"","label":"Theme","aliases":["theme"],"action":"maitri-theme-switcher"},
+  "style.background": {"icon":"","label":"Background","aliases":["background"],"action":"maitri-theme-bg-switcher"},
+  "style.unlock": {"icon":"","label":"Unlock","aliases":["unlock"],"action":"maitri-plymouth-switcher"},
   "style.font": {"icon":"","label":"Font","provider":"fonts"},
 
   "setup.default": {"icon":"","label":"Defaults"},

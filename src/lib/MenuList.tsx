@@ -55,8 +55,12 @@ function Row({ entry, menu, path, onOpen }: { entry: Item; menu: MenuState; path
         accessories={accessories}
         actions={
           <ActionPanel>
-            {!disabled && <Action title={entry.label} onAction={() => runAction(entry.action)} />}
-            <Action.CopyToClipboard title="Copy Command" content={entry.action} />
+            {disabled ? (
+              <Action title="Already Installed" onAction={() => showToast({ style: Toast.Style.Success, title: "Already installed" })} />
+            ) : (
+              <Action title={entry.label} onAction={() => runAction(entry.action)} />
+            )}
+            {!disabled && <Action.CopyToClipboard title="Copy Command" content={entry.action} />}
           </ActionPanel>
         }
       />

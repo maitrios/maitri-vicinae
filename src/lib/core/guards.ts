@@ -45,3 +45,10 @@ export async function evaluateGuards(model: MenuModel, items: Items, bash: BashR
   if (!result.ok) return previous;
   return parseGuardOutput(result.stdout);
 }
+
+// A cached guard file from before `disabled:` existed has no such field.
+export function normalizeGuards(parsed: unknown): GuardResults | null {
+  const p = parsed as Partial<GuardResults> | null;
+  if (!p || typeof p !== "object" || !p.when || !p.checked) return null;
+  return { when: p.when, checked: p.checked, disabled: p.disabled ?? {} };
+}
