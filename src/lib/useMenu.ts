@@ -29,7 +29,7 @@ function readCachedGuards(): GuardResults {
   try {
     const raw = readFileSync(guardCachePath(), "utf8");
     const parsed = JSON.parse(raw);
-    if (parsed && typeof parsed === "object" && parsed.when && parsed.checked) return parsed as GuardResults;
+    if (parsed && typeof parsed === "object" && parsed.when && parsed.checked) return { ...parsed, disabled: parsed.disabled ?? {} } as GuardResults;
   } catch {
     // no cache yet
   }

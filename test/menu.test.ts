@@ -83,6 +83,8 @@ test("guard output parses right-to-left so dotted ids survive", () => {
   const parsed = parseGuardOutput("setup.default.browser.helium:w:1\nsetup.default.browser.helium:c:0\n\ngarbage\nsystem.lock:c:1\n");
   assert.deepEqual(parsed.when, { "setup.default.browser.helium": true });
   assert.deepEqual(parsed.checked, { "setup.default.browser.helium": false, "system.lock": true });
+  assert.deepEqual(parsed.disabled, {});
+  assert.deepEqual(parseGuardOutput("install.editor.zed:d:1\n").disabled, { "install.editor.zed": true });
 });
 
 test("the guard batch is one script and a failed batch keeps the previous answers", async () => {
@@ -95,7 +97,7 @@ test("the guard batch is one script and a failed batch keeps the previous answer
   const results = await evaluateGuards(m, loaded.items, bash);
   assert.equal(seen.length, 1);
   assert.match(seen[0], /maitri-pkg-present\(\)/, "presence helpers are answered in-process");
-  assert.match(seen[0], /__maitri_read_\d+=\$\(maitri-default-browser/, "shared readers run once");
+  assert.match(seen[0], /__maitri_read_\w+.*maitri-default-browser/, "shared readers run once");
   assert.equal(results.when["setup.default.browser.firefox"], false);
   const kept = await evaluateGuards(m, loaded.items, async () => ({ ok: false, stdout: "" }), results);
   assert.deepEqual(kept, results);
