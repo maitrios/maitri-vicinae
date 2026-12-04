@@ -2,7 +2,7 @@ import { Action, ActionPanel, Grid, Icon, Toast, closeMainWindow, showToast } fr
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { useEffect, useState } from "react";
-import { PLYMOUTH_DEFAULT_PREVIEW } from "./lib/core/paths";
+import { MAITRI, PLYMOUTH_DEFAULT_PREVIEW } from "./lib/core/paths";
 import { shellQuote } from "./lib/core/providers";
 import { capture, spawnDetachedShell } from "./lib/sh";
 
@@ -47,6 +47,17 @@ async function applyUnlock(u: Unlock) {
 }
 
 export default function UnlockPicker() {
+  if (!existsSync(join(MAITRI, "bin/maitri-plymouth-list"))) {
+    return (
+      <Grid>
+        <Grid.EmptyView title="Unlock Screen Picker Unavailable" description="This picker requires maitri's Plymouth support." />
+      </Grid>
+    );
+  }
+  return <PlymouthUnlockPicker />;
+}
+
+function PlymouthUnlockPicker() {
   const [unlocks, setUnlocks] = useState<Unlock[]>([]);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
