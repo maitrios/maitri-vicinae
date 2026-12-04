@@ -6,7 +6,7 @@ import { useMenu } from "./lib/useMenu";
 import { VIEWS } from "./lib/views";
 
 // The maitri menu, rendered from maitri-menu.jsonc. `maitri-menu toggle
-// <route>` arrives as fallbackText: an id (setup.power), an alias
+// <route>` arrives as fallbackText: an id (setup.monitors), an alias
 // (power-menu), an action route (runs it and closes), or a picker row.
 export default function MaitriMenu(props: LaunchProps) {
   const menu = useMenu();
