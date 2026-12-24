@@ -64,7 +64,7 @@
     "test": "tsx --test test/*.test.ts && MAITRI_MODEL=0.8 tsx --test test/*.test.ts"
   },
   "dependencies": {
-    "@vicinae/api": "^0.30.1"
+    "@vicinae/api": "^0.31.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
