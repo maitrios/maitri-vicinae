@@ -64,13 +64,13 @@
     "test": "tsx --test test/*.test.ts && MAITRI_MODEL=0.8 tsx --test test/*.test.ts"
   },
   "dependencies": {
-    "@vicinae/api": "^0.31.0"
+    "@vicinae/api": "^0.31.2"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
-    "@types/react": "19.3.3",
-    "tsx": "^4.23.15",
-    "typescript": "^7.0.2"
+    "@types/node": "^26.6.12",
+    "@types/react": "19.3.4",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
   },
   "engines": {
     "node": ">=20"
